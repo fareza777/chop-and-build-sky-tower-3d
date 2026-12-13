@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Chop &amp; Build the Sky Tower 3D</title>
+  <meta name="description" content="Chop chunky blocky trees with a floating mech axe and build a clockwork Sky Tower 100+ floors into space!" />
+  <meta name="theme-color" content="#7ec8ff" />
+  <link rel="icon" type="image/jpeg" href="./app-icon.jpg" />
+  <link rel="apple-touch-icon" href="./app-icon.jpg" />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async onerror="window.__cgSdkFailed=true"></script>
+</head>
+<body class="theme-light">
+  <canvas id="game" tabindex="0"></canvas>
+  <div id="ui">
+    <!-- Splash 1: game -->
+    <div id="splash-game" class="screen splash">
+      <div class="logo">
+        <div class="logo-icon"><img src="./app-icon.jpg" alt="" draggable="false" /></div>
+        <div class="logo-text"><span class="l1">CHOP &amp; BUILD</span><span class="l2">THE SKY TOWER 3D</span></div>
+      </div>
+      <div class="loadbar"><i id="load-fill"></i></div>
+      <div class="load-tip" id="load-tip">Sharpening the axe…</div>
+    </div>
+    <!-- Splash 2: F7 Developer -->
+    <div id="splash-f7" class="screen hidden">
+      <video id="f7-video" muted playsinline preload="auto"></video>
+      <div class="skip">Tap to skip</div>
+    </div>
+    <!-- Title -->
+    <div id="title" class="screen hidden">
+      <div class="logo big">
+        <div class="logo-icon"><img src="./app-icon.jpg" alt="" draggable="false" /></div>
+        <div class="logo-text"><span class="l1">CHOP &amp; BUILD</span><span class="l2">THE SKY TOWER 3D</span></div>
+      </div>
+      <button id="btn-play" class="btn-play"><span>PLAY</span></button>
+      <div class="title-stats" id="title-stats"></div>
+      <div class="title-row">
+        <button class="pill" data-open="settings">Settings</button>
+        <button class="pill" data-open="achievements">Achievements</button>
+        <button class="pill" data-open="about">About</button>
+      </div>
+    </div>
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="res">
+        <div class="chip"><i class="ic" data-ic="coin"></i><div class="col"><span id="coins">0</span><small id="cps">+0/s</small></div></div>
+        <div class="chip"><i class="ic" data-ic="log"></i><div class="col"><span id="wood">0 / 3</span><div class="bar"><i id="wood-fill"></i></div></div></div>
+        <div class="chip"><i class="ic" data-ic="tower"></i><div class="col"><span id="floor">Floor 1</span><small id="style">Timber Era</small></div></div>
+      </div>
+      <div id="topright">
+        <button class="icon-btn" id="btn-daily" title="Daily Reward"><i class="ic" data-ic="gift"></i><b class="badge hidden" id="daily-badge">!</b></button>
+        <button class="icon-btn" id="btn-ach" title="Achievements"><i class="ic" data-ic="trophy"></i></button>
+        <button class="icon-btn" id="btn-settings" title="Settings"><i class="ic" data-ic="gear"></i></button>
+        <button class="icon-btn" id="btn-pause" title="Pause (P)"><i class="ic" data-ic="pause"></i></button>
+      </div>
+      <div id="status"></div>
+      <div id="hint" class="hint hidden"></div>
+      <div id="actions">
+        <button id="btn-upgrades" class="act primary"><i class="ic" data-ic="up"></i><span>Upgrades</span><b class="badge hidden" id="up-badge">!</b></button>
+        <button id="btn-view" class="act"><i class="ic" data-ic="eye"></i><span>Tower View</span></button>
+        <button id="btn-boost" class="act ad"><i class="ic" data-ic="tv"></i><span>2× Boost</span></button>
+        <button id="btn-floor" class="act ad"><i class="ic" data-ic="tv"></i><span>+1 Floor</span></button>
+        <button id="btn-rebirth" class="act sky"><i class="ic" data-ic="cloud"></i><span>Rebirth</span></button>
+      </div>
+      <div id="joy"><div id="knob"></div></div>
+      <div id="tree-hp"><i></i></div>
+    </div>
+    <div id="floaters"></div>
+    <div id="toasts"></div>
+    <div id="modal" class="hidden">
+      <div class="panel" role="dialog" aria-modal="true">
+        <header><h2 id="modal-title"></h2><button id="modal-close" aria-label="Close">✕</button></header>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+    <div id="fake-ad"><span>Ad</span></div>
+    <div id="rotate-hint" class="hidden">For the best view, rotate your device</div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

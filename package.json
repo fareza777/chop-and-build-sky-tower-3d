@@ -1,0 +1,21 @@
+{
+  "name": "chop-and-build-sky-tower-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Chop & Build the Sky Tower 3D - a Roblox-style chopping & tower incremental for CrazyGames (Three.js).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "sim": "node tools/sim.mjs",
+    "zip": "node tools/zip.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.2"
+  }
+}
