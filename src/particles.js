@@ -1,5 +1,6 @@
 // Zero-GC instanced particle pools (1 draw call each): wood chips, dust, sparkles, leaves, flying logs.
 import * as THREE from 'three';
+import { getTextures } from './textures.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _pos = new THREE.Vector3(), _c = new THREE.Color();
 
@@ -57,7 +58,7 @@ export class Pool {
 export class LogFlights {
   constructor(scene, max = 160) {
     const geo = new THREE.BoxGeometry(0.42, 0.42, 1.25);
-    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: getTextures().planks });
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.count = 0;

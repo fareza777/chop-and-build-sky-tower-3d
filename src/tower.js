@@ -1,6 +1,7 @@
-// Mechanical Clockwork Sky Tower: floors, working 3D clocks, iconic roofs, crane with skin tint, completion beam & elevator.
+// Textured Mechanical Clockwork Sky Tower: per-era procedural textures, working 3D clocks, Twin-Spire Ascension aura, iconic roofs & crane.
 import * as THREE from 'three';
 import { box, cyl, cone, merge, gearGeometry, VC_MAT } from './geo.js';
+import { getTextures } from './textures.js';
 import { floorStyle } from './economy.js';
 
 export const PAD_H = 0.6;
@@ -18,10 +19,6 @@ const PAL = {
   orbital: { wall: 0xf3f6ff, dark: 0x6d7cff, trim: 0x37e2ff, win: 0x26305a, slab: 0x9aa6c9 }
 };
 export const STYLE_NAMES = { wood: 'Timber', stone: 'Stone', steel: 'Steel', glass: 'Glass', crystal: 'Golden Crystal', orbital: 'Orbital Spire' };
-
-// Lightweight gleaming metallic material for steel/glass/crystal/orbital eras
-const metalMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.38 });
-const glowMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.25, emissive: 0xffffff, emissiveIntensity: 0.16 });
 
 function colorize(g, color) {
   const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
@@ -76,8 +73,7 @@ function latticeTexture(hex = '#ffc21a') {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 64, 64);
-  g.strokeStyle = hex; g.lineWidth = 7;
-  g.strokeRect(3, 0, 58, 64);
+  g.strokeStyle = hex; g.lineWidth = 7; g.strokeRect(3, 0, 58, 64);
   g.lineWidth = 5; g.beginPath(); g.moveTo(4, 0); g.lineTo(60, 64); g.moveTo(60, 0); g.lineTo(4, 64); g.stroke();
   g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 2); g.lineTo(64, 2); g.stroke();
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
@@ -85,11 +81,13 @@ function latticeTexture(hex = '#ffc21a') {
 }
 
 export function createTower(scene) {
+  const M = getTextures().mats;
+  const ERA_MAT = { wood: M.planks, stone: M.stone, steel: M.steel, glass: M.glass, crystal: M.crystal, orbital: M.orbital };
   const T = { floors: [], gears: [], clocks: [], anims: [], count: 0 };
   const root = new THREE.Group(); scene.add(root);
 
-  // ---- Gear-shaped construction pad ----
-  const padParts = [cyl(7.4, 7.6, PAD_H, 32, 0x9aa2ab, 0, PAD_H / 2, 0)];
+  // ---- Textured Gear-shaped construction pad ----
+  const padParts = [cyl(7.4, 7.6, PAD_H, 32, 0xa2aab4, 0, PAD_H / 2, 0)];
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * Math.PI * 2;
     padParts.push(box(1.4, PAD_H * 0.9, 1.2, 0x8a929b, Math.cos(a) * 7.9, PAD_H * 0.45, Math.sin(a) * 7.9, 0, -a, 0));
@@ -98,7 +96,7 @@ export function createTower(scene) {
     const a = i / 32 * Math.PI * 2;
     padParts.push(box(1.3, 0.05, 0.5, i % 2 ? 0x222222 : 0xffc21a, Math.cos(a) * 6.8, PAD_H + 0.02, Math.sin(a) * 6.8, 0, -a + Math.PI / 2, 0, false));
   }
-  const pad = new THREE.Mesh(merge(padParts), VC_MAT); pad.receiveShadow = true; pad.castShadow = true;
+  const pad = new THREE.Mesh(merge(padParts), M.stone); pad.receiveShadow = true; pad.castShadow = true;
   root.add(pad);
 
   const gearGeo = gearGeometry(0.75, 0.22, 10, 0xd9a93a, 0x6b5320);
@@ -111,20 +109,17 @@ export function createTower(scene) {
 
   function addClock(parent, z, ry) {
     const cg = new THREE.Group();
-    cg.position.set(0, FLOOR_H * 0.56, z);
-    cg.rotation.y = ry;
+    cg.position.set(0, FLOOR_H * 0.56, z); cg.rotation.y = ry;
     cg.add(new THREE.Mesh(clockDialGeo, VC_MAT));
     const min = new THREE.Mesh(handMinGeo, VC_MAT);
     const hr = new THREE.Mesh(handHrGeo, VC_MAT);
-    cg.add(min, hr);
-    parent.add(cg);
+    cg.add(min, hr); parent.add(cg);
     T.clocks.push({ min, hr });
   }
 
   function makeFloor(n) {
     const st = floorStyle(n);
-    const mat = st === 'steel' ? metalMat : (st === 'glass' || st === 'crystal' || st === 'orbital') ? glowMat : VC_MAT;
-    const m = new THREE.Mesh(floorGeometry(n), mat);
+    const m = new THREE.Mesh(floorGeometry(n), ERA_MAT[st] || M.planks);
     m.castShadow = true; m.receiveShadow = true;
     m.position.y = floorBaseY(n);
     if (n > 85) m.rotation.y = (n - 85) * 0.07;
@@ -133,7 +128,7 @@ export function createTower(scene) {
     const w = floorWidth(n);
     if (n === 1 || n % 3 === 0) {
       for (const s of [1, -1]) {
-        const g = new THREE.Mesh(gearGeo, VC_MAT);
+        const g = new THREE.Mesh(gearGeo, M.steel);
         g.position.set(s * (w / 2 - 0.12), FLOOR_H * 0.55, 0); g.rotation.y = Math.PI / 2;
         g.userData.dir = s; m.add(g); rec.gears.push(g); T.gears.push(g);
       }
@@ -148,17 +143,21 @@ export function createTower(scene) {
   // ---- Iconic Clockwork Roof cap ----
   const roof = new THREE.Group(); root.add(roof);
   const roofMeshes = {};
-  const roofGear = new THREE.Mesh(gearGeometry(0.9, 0.2, 10, 0xffcf3a, 0x7a5500), VC_MAT);
+  const roofGear = new THREE.Mesh(gearGeometry(0.9, 0.2, 10, 0xffcf3a, 0x7a5500), M.steel);
   roofGear.position.set(0, 1.5, 1.85);
   roof.add(roofGear);
   const roofBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshBasicMaterial({ color: 0xff3b2f }));
   roof.add(roofBeacon);
 
+  // Ascension Twin-Spire Aura (shown after Orbital Ascension!)
+  const auraRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.16, 8, 32), new THREE.MeshBasicMaterial({ color: 0xd08cff }));
+  auraRing.rotation.x = Math.PI / 2; auraRing.position.y = 2.0; auraRing.visible = false;
+  roof.add(auraRing);
+
   function roofFor(st) {
     if (roofMeshes[st]) return roofMeshes[st];
     const P = PAL[st]; let g;
     if (st === 'wood') {
-      // Tiered chunky Timber Workshop Gable + Brass Trim + Brick Chimney
       g = merge([
         box(5.6, 0.35, 5.6, 0x6b4426, 0, 0.18, 0),
         box(4.8, 0.75, 4.8, 0xb84032, 0, 0.72, 0),
@@ -171,8 +170,7 @@ export function createTower(scene) {
       ]);
     } else if (st === 'stone') {
       g = merge([
-        box(5.2, 0.4, 5.2, P.slab, 0, 0.2, 0),
-        box(4.2, 1.1, 4.2, P.wall, 0, 0.95, 0),
+        box(5.2, 0.4, 5.2, P.slab, 0, 0.2, 0), box(4.2, 1.1, 4.2, P.wall, 0, 0.95, 0),
         cone(2.7, 2.2, 4, 0x456b96, 0, 2.6, 0, Math.PI / 4),
         box(0.7, 0.7, 0.7, P.dark, -2.1, 0.75, -2.1), box(0.7, 0.7, 0.7, P.dark, 2.1, 0.75, -2.1),
         box(0.7, 0.7, 0.7, P.dark, -2.1, 0.75, 2.1), box(0.7, 0.7, 0.7, P.dark, 2.1, 0.75, 2.1),
@@ -180,23 +178,17 @@ export function createTower(scene) {
       ]);
     } else if (st === 'steel') {
       g = merge([
-        box(4.6, 0.35, 4.6, P.slab, 0, 0.18, 0),
-        box(3.4, 1.0, 3.4, P.wall, 0, 0.85, 0),
-        cyl(1.4, 1.8, 0.7, 8, P.trim, 0, 1.7, 0),
-        box(0.26, 2.6, 0.26, P.dark, 0, 3.1, 0),
-        box(2.6, 0.2, 0.2, P.trim, 0, 3.5, 0)
+        box(4.6, 0.35, 4.6, P.slab, 0, 0.18, 0), box(3.4, 1.0, 3.4, P.wall, 0, 0.85, 0),
+        cyl(1.4, 1.8, 0.7, 8, P.trim, 0, 1.7, 0), box(0.26, 2.6, 0.26, P.dark, 0, 3.1, 0), box(2.6, 0.2, 0.2, P.trim, 0, 3.5, 0)
       ]);
     } else if (st === 'glass') {
       g = merge([
-        box(4.4, 0.35, 4.4, P.trim, 0, 0.18, 0),
-        cyl(1.9, 2.3, 1.5, 8, P.wall, 0, 1.1, 0),
-        cone(1.9, 2.0, 8, P.win, 0, 2.85, 0),
-        box(0.24, 1.4, 0.24, P.trim, 0, 4.3, 0)
+        box(4.4, 0.35, 4.4, P.trim, 0, 0.18, 0), cyl(1.9, 2.3, 1.5, 8, P.wall, 0, 1.1, 0),
+        cone(1.9, 2.0, 8, P.win, 0, 2.85, 0), box(0.24, 1.4, 0.24, P.trim, 0, 4.3, 0)
       ]);
     } else if (st === 'crystal') {
       g = merge([
-        box(3.6, 0.4, 3.6, P.dark, 0, 0.2, 0),
-        cone(2.2, 3.2, 4, P.trim, 0, 2.0, 0, Math.PI / 4),
+        box(3.6, 0.4, 3.6, P.dark, 0, 0.2, 0), cone(2.2, 3.2, 4, P.trim, 0, 2.0, 0, Math.PI / 4),
         colorize(new THREE.OctahedronGeometry(0.7).translate(0, 4.1, 0), P.win)
       ]);
     } else {
@@ -205,12 +197,11 @@ export function createTower(scene) {
         cyl(2.8, 2.8, 0.18, 24, P.trim, 0, 2.2, 0), cyl(2.0, 2.0, 0.2, 24, P.dark, 0, 2.2, 0)
       ]);
     }
-    const m = new THREE.Mesh(g, (st === 'wood' || st === 'stone') ? VC_MAT : glowMat);
+    const m = new THREE.Mesh(g, ERA_MAT[st] || M.planks);
     m.castShadow = true; roofMeshes[st] = m; roof.add(m); return m;
   }
   let roofY = towerTopY(1), roofTargetY = roofY;
 
-  // ---- Completion golden light pillar ----
   const flashBeamMat = new THREE.MeshBasicMaterial({ color: 0xffe46b, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const flashBeam = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.4, 24, 16, 1, true), flashBeamMat);
   flashBeam.visible = false; root.add(flashBeam);
@@ -225,7 +216,7 @@ export function createTower(scene) {
   const ghostG = new THREE.Group(); ghostG.add(ghost, ghostEdges, fill); root.add(ghostG);
   const poleGeo = box(0.14, 1, 0.14, 0xffc21a);
   const poles = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => {
-    const p = new THREE.Mesh(poleGeo, VC_MAT); p.userData = { sx, sz }; ghostG.add(p); return p;
+    const p = new THREE.Mesh(poleGeo, M.steel); p.userData = { sx, sz }; ghostG.add(p); return p;
   });
 
   // ---- Crane ----
@@ -233,10 +224,10 @@ export function createTower(scene) {
   let latTex = latticeTexture('#ffc21a');
   const mastMat = new THREE.MeshLambertMaterial({ map: latTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
   const mast = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1, 1.2), mastMat); mast.castShadow = true; crane.add(mast);
-  const craneBase = new THREE.Mesh(merge([box(3, 0.6, 3, 0x6b6f75, 0, 0.3, 0), box(2.2, 0.5, 2.2, 0x3a3d42, 0, 0.85, 0)]), VC_MAT); crane.add(craneBase);
+  const craneBase = new THREE.Mesh(merge([box(3, 0.6, 3, 0x6b6f75, 0, 0.3, 0), box(2.2, 0.5, 2.2, 0x3a3d42, 0, 0.85, 0)]), M.steel); crane.add(craneBase);
   const slew = new THREE.Group(); crane.add(slew);
   const jibLen = 15;
-  const slewMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const slewMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: getTextures().steel, roughness: 0.35, metalness: 0.3 });
   const slewMesh = new THREE.Mesh(merge([
     box(1.4, 1.2, 1.4, 0xffc21a, 0, 0.6, 0), box(1.0, 0.9, 1.1, 0x9fd8ff, 0.9, 0.7, 0),
     box(jibLen, 0.5, 0.6, 0xffc21a, jibLen / 2, 1.45, 0), box(jibLen, 0.08, 0.7, 0xe09a00, jibLen / 2, 1.18, 0),
@@ -246,10 +237,10 @@ export function createTower(scene) {
   ]), slewMat);
   slewMesh.castShadow = true; slew.add(slewMesh);
   const trolley = new THREE.Group(); slew.add(trolley); trolley.position.set(12, 1.15, 0);
-  trolley.add(new THREE.Mesh(merge([box(0.9, 0.3, 0.9, 0x444444)]), VC_MAT));
+  trolley.add(new THREE.Mesh(merge([box(0.9, 0.3, 0.9, 0x444444)]), M.steel));
   const cable = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.06), new THREE.MeshBasicMaterial({ color: 0x222222 }));
   trolley.add(cable);
-  const hook = new THREE.Mesh(merge([box(0.8, 0.5, 0.6, 0xff5a3a, 0, 0, 0), box(0.18, 0.6, 0.18, 0x444444, 0, -0.5, 0), box(0.5, 0.15, 0.18, 0x444444, 0.16, -0.8, 0)]), VC_MAT);
+  const hook = new THREE.Mesh(merge([box(0.8, 0.5, 0.6, 0xff5a3a, 0, 0, 0), box(0.18, 0.6, 0.18, 0x444444, 0, -0.5, 0), box(0.5, 0.15, 0.18, 0x444444, 0.16, -0.8, 0)]), M.steel);
   trolley.add(hook);
   let mastH = towerTopY(1) + 9;
 
@@ -262,7 +253,7 @@ export function createTower(scene) {
     box(0.1, 1.5, 0.1, 0xf0b429, -0.75, 0.85, 0.55), box(0.1, 1.5, 0.1, 0xf0b429, 0.75, 0.85, 0.55),
     box(0.1, 1.5, 0.1, 0xf0b429, -0.75, 0.85, -0.55), box(0.1, 1.5, 0.1, 0xf0b429, 0.75, 0.85, -0.55),
     box(1.5, 1.4, 0.04, 0xbfeaff, 0, 0.85, 0.58)
-  ]), glowMat);
+  ]), M.glass);
   elevator.position.set(0, PAD_H, 5.1); root.add(elevator);
   T.elevator = elevator;
 
@@ -276,6 +267,7 @@ export function createTower(scene) {
     latTex = nt; mastMat.map = latTex; mastMat.needsUpdate = true;
     slewMat.color.setHex(skin.id === 'classic' ? 0xffffff : skin.crane);
   };
+  T.setAscended = (on) => { auraRing.visible = !!on; };
 
   T.setFloors = (n) => {
     for (const f of T.floors) { root.remove(f.mesh); f.mesh.geometry.dispose(); }
@@ -320,6 +312,7 @@ export function createTower(scene) {
     for (const g of T.gears) g.rotation.x += dt * 1.6 * g.userData.dir;
     for (const c of T.clocks) { c.min.rotation.z = -time * 1.4; c.hr.rotation.z = -time * 0.22; }
     roofGear.rotation.z += dt * 1.4;
+    if (auraRing.visible) auraRing.rotation.z += dt * 1.2;
     if (flashT > 0) {
       flashT -= dt;
       const k = Math.max(0, flashT / 0.65);

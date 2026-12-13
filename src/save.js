@@ -1,5 +1,5 @@
 // Reliable localStorage + CrazyGames Cloud Save (SDK.data) with backup slot & schema merge.
-import { freshState, UPGRADES, GEAR_SKILLS, SKIN_BY_ID } from './economy.js';
+import { freshState, UPGRADES, GEAR_SKILLS, SKIN_BY_ID, TRAIL_BY_ID } from './economy.js';
 import { cloudGet, cloudSet, cloudRemove } from './sdk.js';
 
 const KEY = 'cbst3d_save_v1', BAK = 'cbst3d_save_v1_bak', SET = 'cbst3d_settings_v1';
@@ -17,8 +17,10 @@ export function mergeState(o) {
   for (const g of GEAR_SKILLS) s.skills[g.id] = Math.max(0, Math.min(g.max, Math.floor(s.skills[g.id] || 0)));
   s.totalGears = Math.max(s.totalGears || 0, s.gears || 0);
   if (!SKIN_BY_ID[s.skin]) s.skin = 'classic';
+  if (!TRAIL_BY_ID[s.trail]) s.trail = 'none';
   s.treesByType = Object.assign(freshState().treesByType, o.treesByType || {});
   s.daily = Object.assign({ last: '', streak: 0 }, o.daily || {});
+  s.dailyContracts = Object.assign({ day: '', prog: [0, 0, 0], claimed: [false, false, false] }, o.dailyContracts || {});
   s.achievements = o.achievements || {};
   s.floors = Math.max(1, Math.floor(s.floors));
   if (!isFinite(s.wood) || s.wood < 0) s.wood = 0;
@@ -32,7 +34,6 @@ export function loadState() {
   }
   return { state: freshState(), existed: false };
 }
-// Sync newer save from CrazyGames Cloud after SDK initializes
 export function syncFromCloud(localState) {
   const raw = cloudGet(KEY);
   if (!raw) return null;

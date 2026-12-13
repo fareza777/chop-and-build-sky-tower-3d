@@ -1,15 +1,15 @@
-// Pure economy, biome unlocks, skins & Sky Gear skill tree. Shared with tools/sim.mjs.
+// Pure economy, pacing, biomes, island machines, sky landmarks, skins/trails, Sky Gear tree & Orbital Ascension.
 
 export const TREE_TYPES = {
   oak:     { id: 'oak',     name: 'Oak',            hp: 3,    logs: 3, value: 1,    unlock: 1,  respawn: 5,
              trunk: 0x9a6438, trunkDark: 0x7a4a26, core: 0xf0c98a, leaf: [0x5cc53b, 0x4cb030, 0x6fd64a], height: 4, width: 1.0 },
-  birch:   { id: 'birch',   name: 'Birch',          hp: 9,    logs: 3, value: 3,    unlock: 6,  respawn: 6,
+  birch:   { id: 'birch',   name: 'Birch',          hp: 10,   logs: 3, value: 3,    unlock: 6,  respawn: 6,
              trunk: 0xf1eee4, trunkDark: 0x3b3b3b, core: 0xf8e5ba, leaf: [0xb6e04a, 0x9fd23a, 0xcbea6a], height: 5, width: 0.85 },
-  cherry:  { id: 'cherry',  name: 'Cherry',         hp: 30,   logs: 4, value: 9,    unlock: 12, respawn: 7,
+  cherry:  { id: 'cherry',  name: 'Cherry',         hp: 34,   logs: 4, value: 9,    unlock: 12, respawn: 7,
              trunk: 0x6b3b2a, trunkDark: 0x4e281c, core: 0xf4c4b0, leaf: [0xff9ccf, 0xff7fbf, 0xffc1e0], height: 4.5, width: 1.1 },
-  crystal: { id: 'crystal', name: 'Crystal Pine',   hp: 110,  logs: 5, value: 28,   unlock: 20, respawn: 8,
+  crystal: { id: 'crystal', name: 'Crystal Pine',   hp: 130,  logs: 5, value: 26,   unlock: 20, respawn: 8,
              trunk: 0x6a7fb5, trunkDark: 0x4a5c8f, core: 0xbaf6ff, leaf: [0x6ff0ff, 0x8fb8ff, 0xc4a8ff], height: 6, width: 0.9, glow: true },
-  golden:  { id: 'golden',  name: 'Golden Redwood', hp: 420,  logs: 6, value: 95,   unlock: 40, respawn: 10,
+  golden:  { id: 'golden',  name: 'Golden Redwood', hp: 500,  logs: 6, value: 88,   unlock: 40, respawn: 10,
              trunk: 0xd38b2c, trunkDark: 0xa86312, core: 0xfff0a0, leaf: [0xffd84a, 0xffc21f, 0xffe98a], height: 7.5, width: 1.35, glow: true }
 };
 export const TREE_ORDER = ['oak', 'birch', 'cherry', 'crystal', 'golden'];
@@ -21,24 +21,40 @@ export const BIOMES = [
   { id: 'golden',  name: 'Golden Redwood Ridge',  unlock: 40, color: 0xead17a, trees: ['golden'] }
 ];
 
+// 4 Active Island Machines built around the pad at floor milestones
+export const ISLAND_MACHINES = [
+  { id: 'sawmill', name: 'Sawmill Turbo',     unlock: 5,  desc: '+25% log value permanently' },
+  { id: 'windbank',name: 'Wind-Turbine Bank', unlock: 10, desc: 'Generates a bonus coin burst every 20s' },
+  { id: 'magnet',  name: 'Magnet Spire',      unlock: 18, desc: '+1.8m global reach & faster log pull' },
+  { id: 'solar',   name: 'Solar Relay',       unlock: 30, desc: 'Auto-charges Overdrive Spin +3%/sec' }
+];
+
+// 4 Physical 3D Sky Landmarks floating high above the tower
+export const SKY_LANDMARKS = [
+  { id: 'dock',    name: 'Cloud Dock',          floor: 15, desc: 'Clockwork airship docks & drops coins every 25s' },
+  { id: 'ring',    name: 'Stratosphere Ring',   floor: 35, desc: 'Tower pierces the golden sky ring (+25% income)' },
+  { id: 'gate',    name: 'Clockwork Moon Gate', floor: 60, desc: 'Upper-atmosphere gear gateway (+35% income)' },
+  { id: 'station', name: 'Orbital Space Station',floor: 100,desc: 'Unlocks Orbital Ascension & Twin-Spire aura!' }
+];
+
 export const UPGRADES = [
-  { id: 'power',   name: 'Tool Power',            base: 12,    growth: 1.40, max: 70,
+  { id: 'power',   name: 'Tool Power',            base: 14,    growth: 1.44, max: 70,
     desc: 'More chop damage. Axe → Chainsaw (Lv 10) → Plasma Cutter (Lv 25).' },
-  { id: 'speed',   name: 'Swing Speed',           base: 20,    growth: 1.58, max: 30,
+  { id: 'speed',   name: 'Swing Speed',           base: 24,    growth: 1.62, max: 30,
     desc: 'Swing faster. Every level +10% swings per second.' },
-  { id: 'cleave',  name: 'Multi-Tree Cleave',     base: 400,   growth: 7.0,  max: 5,
+  { id: 'cleave',  name: 'Multi-Tree Cleave',     base: 450,   growth: 7.2,  max: 5,
     desc: 'Each swing also hits +1 extra nearby tree.' },
-  { id: 'magnet',  name: 'Magnet Radius',         base: 45,    growth: 1.85, max: 15,
+  { id: 'magnet',  name: 'Magnet Radius',         base: 50,    growth: 1.88, max: 15,
     desc: 'Bigger auto-chop reach & log pull radius.' },
-  { id: 'drones',  name: 'Auto-Lumberjack Drones',base: 800,   growth: 3.4,  max: 8,
+  { id: 'drones',  name: 'Auto-Lumberjack Drones',base: 900,   growth: 3.5,  max: 8,
     desc: 'Robot drones chop trees for you, even when you rest.' },
-  { id: 'crane',   name: 'Crane Build Speed',     base: 70,    growth: 1.75, max: 20,
+  { id: 'crane',   name: 'Crane Build Speed',     base: 80,    growth: 1.78, max: 20,
     desc: 'Faster floor construction & +4% tower income per level.' },
-  { id: 'quality', name: 'Timber Quality',        base: 30,    growth: 1.45, max: 90,
+  { id: 'quality', name: 'Timber Quality',        base: 34,    growth: 1.48, max: 90,
     desc: 'Every log is worth +10% more wood & coins.' },
-  { id: 'crystal', name: 'Rare Crystal Trees',    base: 2500,  growth: 2.3,  max: 10,
-    desc: 'Crystal Pines (×28 value) sprout more often.' },
-  { id: 'golden',  name: 'Golden Timber Frenzy',  base: 12000, growth: 2.5,  max: 10,
+  { id: 'crystal', name: 'Rare Crystal Trees',    base: 2800,  growth: 2.35, max: 10,
+    desc: 'Crystal Pines (×26 value) sprout more often.' },
+  { id: 'golden',  name: 'Golden Timber Frenzy',  base: 14000, growth: 2.55, max: 10,
     desc: 'Felled trees may trigger Golden Frenzy: 2× speed, 3× value for 12s.' }
 ];
 export const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
@@ -48,7 +64,8 @@ export const GEAR_SKILLS = [
   { id: 'keepPower',   name: 'Tool Mastery',    ic: 'axe',    cost: 2, growth: 1.8, max: 5, desc: 'Start every run with +3 free Tool Power levels.' },
   { id: 'regrowth',    name: 'Rapid Regrowth',  ic: 'tree',   cost: 2, growth: 1.7, max: 4, desc: 'Trees regrow +25% faster per rank.' },
   { id: 'turboCrane',  name: 'Turbo Clockwork', ic: 'crane',  cost: 3, growth: 1.8, max: 4, desc: '+25% faster floor construction & +10% tower income.' },
-  { id: 'fortune',     name: 'Ancient Fortune', ic: 'golden', cost: 4, growth: 2.0, max: 4, desc: 'Giant Ancient Trees & Sky Crates spawn faster with +30% loot.' }
+  { id: 'fortune',     name: 'Ancient Fortune', ic: 'golden', cost: 4, growth: 2.0, max: 4, desc: 'Giant Trees, Sky Crates & Orbs grant +30% loot & appear faster.' },
+  { id: 'vault',       name: 'Offline Vault',   ic: 'coin',   cost: 2, growth: 1.8, max: 4, desc: 'Expands Offline Earnings storage (2h → 4h → 6h → 9h → 12h) & +15% yield.' }
 ];
 export const GEAR_SKILL_BY_ID = Object.fromEntries(GEAR_SKILLS.map(g => [g.id, g]));
 export function gearSkillCost(id, lvl) {
@@ -72,6 +89,15 @@ export const SKINS = [
 ];
 export const SKIN_BY_ID = Object.fromEntries(SKINS.map(s => [s.id, s]));
 
+// Blueprint Trail VFX Cosmetics (unlocked deterministically via Daily Contract Blueprint Stars — zero gacha)
+export const TRAILS = [
+  { id: 'none',    name: 'Standard',        cost: 0, color: 0xffffff, desc: 'Clean workshop finish' },
+  { id: 'embers',  name: 'Golden Embers',   cost: 2, color: 0xffc83a, desc: 'Earn 2 Blueprint Stars from Daily Contracts' },
+  { id: 'cyber',   name: 'Cyber Sparks',    cost: 4, color: 0x37e2ff, desc: 'Earn 4 Blueprint Stars from Daily Contracts' },
+  { id: 'star',    name: 'Starlight Prism', cost: 7, color: 0xd08cff, desc: 'Earn 7 Blueprint Stars from Daily Contracts' }
+];
+export const TRAIL_BY_ID = Object.fromEntries(TRAILS.map(t => [t.id, t]));
+
 export function upgradeCost(id, level) {
   const u = UPGRADE_BY_ID[id];
   return Math.ceil(u.base * Math.pow(u.growth, level));
@@ -93,38 +119,49 @@ export function toolTier(powerLvl) {
   return { id: 'axe', name: 'Mech Axe', mult: 1 };
 }
 
+const VAULT_HOURS = [2, 4, 6, 9, 12];
 export function stats(s) {
   const L = s.up;
   const G = s.skills || {};
+  const f = s.floors || 1;
   const effPower = Math.min(UPGRADE_BY_ID.power.max, L.power + (G.keepPower || 0) * 3);
   const effDrones = Math.min(UPGRADE_BY_ID.drones.max, L.drones + (G.startDrones || 0));
   const tier = toolTier(effPower);
   const totalGears = Math.max(s.gears || 0, s.totalGears || 0);
   const gearMult = 1 + 0.20 * totalGears;
-  const turbo = 1 + 0.25 * (G.turboCrane || 0);
+  const starMult = Math.pow(2.5, s.starCores || 0);
+  const turbo = 1 + 0.25 * (G.turboCrane || 0) + 0.12 * (s.keystones || 0);
+  // Active island machines & sky landmark bonuses
+  const sawmillMult = f >= 5 ? 1.25 : 1;
+  const magnetBonus = f >= 18 ? 1.8 : 0;
+  const landmarkInc = (f >= 35 ? 1.25 : 1) * (f >= 60 ? 1.35 : 1);
+  const vaultRank = Math.min(4, G.vault || 0);
   return {
     tier, effPower, effDrones,
     damage: (1 + effPower * 0.5) * Math.pow(1.10, effPower) * tier.mult,
     swingRate: 1.7 * (1 + 0.10 * L.speed),
     cleave: 1 + L.cleave,
-    reach: 3.4 + 0.45 * L.magnet,
+    reach: 3.4 + 0.45 * L.magnet + magnetBonus,
     drones: effDrones,
     buildTime: 2.4 / ((1 + 0.3 * L.crane) * turbo),
     regrowthMult: 1 + 0.25 * (G.regrowth || 0),
     eventLootMult: 1 + 0.30 * (G.fortune || 0),
     eventRateMult: 1 + 0.20 * (G.fortune || 0),
-    valueMult: Math.pow(1.10, L.quality) * gearMult,
-    incomeMult: (1 + 0.04 * L.crane) * (1 + 0.10 * (G.turboCrane || 0)) * gearMult,
+    valueMult: Math.pow(1.10, L.quality) * gearMult * starMult * sawmillMult,
+    incomeMult: (1 + 0.04 * L.crane) * (1 + 0.10 * (G.turboCrane || 0)) * gearMult * starMult * landmarkInc,
     crystalBonus: L.crystal,
     frenzyChance: L.golden * 0.02,
-    gearMult
+    gearMult, starMult,
+    vaultHours: VAULT_HOURS[vaultRank],
+    vaultYield: 0.5 + vaultRank * 0.15
   };
 }
 
+// Re-tuned pacing curve: Floor 2 in ~2s, Rebirth #1 around 7-10m, Floor 100 in ~30-40m!
 export function floorCost(n) {
   if (n === 2) return 3;
   const a = Math.min(n, 25) - 2, b = Math.max(0, n - 25);
-  return Math.ceil(4 * Math.pow(1.29, a) * Math.pow(1.19, b) + (n - 2) * 3);
+  return Math.ceil(4.5 * Math.pow(1.325, a) * Math.pow(1.205, b) + (n - 2) * 4);
 }
 export function floorIncome(n) {
   return 0.25 * Math.pow(1.12, n - 1);
@@ -171,6 +208,11 @@ export function rebirthGears(maxFloorThisRun) {
   if (maxFloorThisRun < REBIRTH_MIN_FLOOR) return 0;
   return Math.floor(3 * Math.pow(maxFloorThisRun / REBIRTH_MIN_FLOOR, 2.1));
 }
+export const ASCENSION_MIN_FLOOR = 100;
+export function ascensionCores(maxFloorThisRun) {
+  if (maxFloorThisRun < ASCENSION_MIN_FLOOR) return 0;
+  return Math.max(1, Math.floor(Math.pow(maxFloorThisRun / ASCENSION_MIN_FLOOR, 1.5)));
+}
 
 export const ERAS = [
   { id: 'wood',    name: 'Timber',         from: 1 },
@@ -187,6 +229,28 @@ export function floorStyle(n) {
 export function nextEra(n) { return ERAS.find(e => e.from > n) || null; }
 export function nextTreeUnlock(n) { return TREE_ORDER.map(k => TREE_TYPES[k]).find(t => t.unlock > n) || null; }
 
+const MILESTONES = [
+  { floor: 5,   label: 'Sawmill Turbo' },
+  { floor: 6,   label: 'Meadow Gate' },
+  { floor: 10,  label: 'Wind Bank' },
+  { floor: 11,  label: 'Stone Era' },
+  { floor: 15,  label: 'Cloud Dock' },
+  { floor: 18,  label: 'Magnet Spire' },
+  { floor: 20,  label: 'Crystal Quarry' },
+  { floor: 25,  label: 'Sky Rebirth' },
+  { floor: 30,  label: 'Solar Relay' },
+  { floor: 35,  label: 'Sky Ring' },
+  { floor: 40,  label: 'Golden Ridge' },
+  { floor: 46,  label: 'Glass Era' },
+  { floor: 60,  label: 'Moon Gate' },
+  { floor: 66,  label: 'Crystal Era' },
+  { floor: 86,  label: 'Orbital Era' },
+  { floor: 100, label: 'Space Station' }
+];
+export function nextMilestone(n) {
+  return MILESTONES.find(m => m.floor > n) || null;
+}
+
 const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 export function fmt(n) {
   if (!isFinite(n)) return '∞';
@@ -195,23 +259,32 @@ export function fmt(n) {
   while (n >= 1000 && i < SUFFIX.length - 1) { n /= 1000; i++; }
   return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) + SUFFIX[i];
 }
+export function fmtTime(sec) {
+  if (!sec || !isFinite(sec)) return '—';
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
 
 export function freshState() {
   const up = {}; for (const u of UPGRADES) up[u.id] = 0;
   const skills = {}; for (const g of GEAR_SKILLS) skills[g.id] = 0;
   return {
-    v: 2,
+    v: 3,
     coins: 0, wood: 0, floors: 1, maxFloorRun: 1, buildProgress: 0,
     up, skills,
     gears: 0, totalGears: 0, rebirths: 0,
-    skin: 'classic',
+    starCores: 0, ascensions: 0,
+    keystones: 0,
+    skin: 'classic', trail: 'none', blueprintStars: 0,
     questIdx: 0,
-    maxCombo: 0, overdrives: 0, eventsCleared: 0,
+    runTime: 0, bestTime25: 0, bestTime100: 0,
+    maxCombo: 0, overdrives: 0, eventsCleared: 0, rushesCleared: 0, orbsCollected: 0,
     totalLogs: 0, totalTrees: 0, totalCoins: 0, bestFloor: 1, playTime: 0,
     treesByType: { oak: 0, birch: 0, cherry: 0, crystal: 0, golden: 0 },
     frenzies: 0, chops: 0,
     achievements: {},
     daily: { last: '', streak: 0 },
+    dailyContracts: { day: '', prog: [0, 0, 0], claimed: [false, false, false] },
     boostUntil: 0,
     onboard: 0,
     lastSave: Date.now()

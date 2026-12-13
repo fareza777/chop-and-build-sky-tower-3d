@@ -1,6 +1,7 @@
 // Floating mechanical cutting tool (with slash trail, blob shadow, skin paint & overdrive spin) + zero-GC Drones.
 import * as THREE from 'three';
 import { box, cyl, merge, gearGeometry, VC_MAT } from './geo.js';
+import { getTextures } from './textures.js';
 
 const glow = new THREE.MeshBasicMaterial({ color: 0x5ff6ff });
 const glowGold = new THREE.MeshBasicMaterial({ color: 0xffd84a });
@@ -55,7 +56,7 @@ export function createTool(scene) {
   const root = new THREE.Group(); scene.add(root);
   const hover = new THREE.Group(); root.add(hover);
 
-  const toolMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const toolMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: getTextures().steel, roughness: 0.35, metalness: 0.32 });
 
   const hub = new THREE.Mesh(merge([cyl(0.3, 0.38, 0.3, 10, 0x5c6b78, 0, 0, 0), box(0.12, 0.5, 0.12, 0x444444, 0, -0.35, 0)]), VC_MAT);
   hub.position.y = 1.45; hover.add(hub);

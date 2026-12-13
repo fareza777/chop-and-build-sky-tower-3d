@@ -40,7 +40,10 @@ export function paint(g, color, shade = true) {
 export function merge(list) {
   const clean = list.map(g => {
     const n = g.index ? g.toNonIndexed() : g;
-    for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'color'].includes(k)) n.deleteAttribute(k);
+    if (!n.attributes.uv) {
+      n.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2));
+    }
+    for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'color', 'uv'].includes(k)) n.deleteAttribute(k);
     return n;
   });
   const m = mergeGeometries(clean, false);

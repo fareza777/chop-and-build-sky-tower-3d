@@ -1,18 +1,19 @@
-// Chunky blocky trees with Voxel Bite Marks, bright tree stumps, Giant Ancient Trees, toppling physics & biomes.
+// Textured blocky trees: Bark & Foliage maps, Voxel Bite Marks, bright stumps, Giant Ancient & Keystone Monolith trees.
 import * as THREE from 'three';
-import { box, cone, merge, rng, VC_MAT } from './geo.js';
+import { box, cone, merge, rng } from './geo.js';
+import { getTextures } from './textures.js';
 import { TREE_TYPES, TREE_ORDER } from './economy.js';
 import { ISLAND_R } from './world.js';
 
 const SEGS = 3;
 const geoCache = {};
-const glowMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0.28 });
 const flashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const haloGeo = new THREE.RingGeometry(1.7, 2.35, 28);
-haloGeo.rotateX(-Math.PI / 2);
-const haloMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+const haloGeo = new THREE.RingGeometry(1.7, 2.35, 28); haloGeo.rotateX(-Math.PI / 2);
+const haloGoldMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide });
+const haloKeyMat = new THREE.MeshBasicMaterial({ color: 0xb66dff, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide });
 const beaconGeo = new THREE.CylinderGeometry(0.45, 0.85, 36, 12, 1, true);
-const beaconMat = new THREE.MeshBasicMaterial({ color: 0xffdf6b, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+const beaconGoldMat = new THREE.MeshBasicMaterial({ color: 0xffdf6b, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+const beaconKeyMat = new THREE.MeshBasicMaterial({ color: 0xc28cff, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
 
 function paint2(g, color) {
   const c = new THREE.Color(color); const n = g.attributes.position.count; const a = new Float32Array(n * 3);
@@ -82,6 +83,8 @@ const _v = new THREE.Vector3(), _axis = new THREE.Vector3();
 
 export class Tree {
   constructor(scene, slot, index) {
+    const M = getTextures().mats;
+    this.M = M;
     this.slot = slot; this.index = index;
     this.group = new THREE.Group(); this.group.position.set(slot.x, 0, slot.z);
     this.group.rotation.y = (index * 1.7) % (Math.PI * 2);
@@ -89,54 +92,56 @@ export class Tree {
     this.body = new THREE.Group(); this.pivot.add(this.body);
     this.segs = [];
     for (let i = 0; i < SEGS; i++) {
-      const m = new THREE.Mesh(undefined, VC_MAT); m.castShadow = true; m.receiveShadow = true;
+      const m = new THREE.Mesh(undefined, M.bark); m.castShadow = true; m.receiveShadow = true;
       m.userData.tree = this; this.body.add(m); this.segs.push(m);
     }
-    // Exposed bright inner core inside seg 0 (shows when notched!)
-    this.core = new THREE.Mesh(undefined, VC_MAT);
+    this.core = new THREE.Mesh(undefined, M.planks);
     this.body.add(this.core);
-    this.leaves = new THREE.Mesh(undefined, VC_MAT); this.leaves.castShadow = true; this.leaves.userData.tree = this;
+    this.leaves = new THREE.Mesh(undefined, M.leaf); this.leaves.castShadow = true; this.leaves.userData.tree = this;
     this.body.add(this.leaves);
-    // Stump stays in ground when felled
-    this.stump = new THREE.Mesh(undefined, VC_MAT);
+    this.stump = new THREE.Mesh(undefined, M.bark);
     this.stump.receiveShadow = true; this.stump.visible = false;
     this.group.add(this.stump);
-    // Giant Ancient Tree FX (lazily shown)
-    this.halo = new THREE.Mesh(haloGeo, haloMat); this.halo.position.y = 0.08; this.halo.visible = false; this.group.add(this.halo);
-    this.beacon = new THREE.Mesh(beaconGeo, beaconMat); this.beacon.position.y = 18; this.beacon.visible = false; this.group.add(this.beacon);
+    this.halo = new THREE.Mesh(haloGeo, haloGoldMat); this.halo.position.y = 0.08; this.halo.visible = false; this.group.add(this.halo);
+    this.beacon = new THREE.Mesh(beaconGeo, beaconGoldMat); this.beacon.position.y = 18; this.beacon.visible = false; this.group.add(this.beacon);
 
     scene.add(this.group);
     this.state = 'gone'; this.timer = 0; this.squash = 0; this.squashV = 0; this.shake = 0; this.flash = 0;
     this.fallAngle = 0; this.fallVel = 0; this.fallDir = new THREE.Vector3(1, 0, 0); this.bounced = false;
-    this.giant = false;
+    this.giant = false; this.monolith = false;
     this.group.visible = false;
   }
-  setType(type, giant = false) {
-    this.type = type; this.giant = giant;
+  setType(type, giant = false, monolith = false) {
+    this.type = type; this.giant = giant; this.monolith = monolith;
     const T = TREE_TYPES[type]; this.T = T;
     const g = geos(type);
-    const sc = giant ? 1.85 : 1;
+    const sc = monolith ? 2.0 : giant ? 1.82 : 1;
     const trunkH = T.height * 0.55 * sc, segH = trunkH / SEGS, w = 0.75 * T.width * sc;
     this.trunkH = trunkH; this.w = w; this.segH = segH;
-    const mat = (T.glow || giant) ? glowMat : VC_MAT;
+    const trunkMat = monolith ? this.M.crystal : (T.glow || giant) ? this.M.barkGlow : this.M.bark;
+    const leafMat = (T.id === 'crystal' || T.id === 'golden' || monolith) ? this.M.crystal : giant ? this.M.leafGlow : this.M.leaf;
+    this.trunkMat = trunkMat;
     for (let i = 0; i < SEGS; i++) {
-      const m = this.segs[i]; m.geometry = g.trunk; m.material = mat;
+      const m = this.segs[i]; m.geometry = g.trunk; m.material = trunkMat;
       m.scale.set(w, segH, w); m.position.set(0, segH * (i + 0.5), 0);
     }
     this.core.geometry = g.core; this.core.scale.set(w * 0.86, segH * 0.92, w * 0.86);
     this.core.position.set(0, segH * 0.5, 0); this.core.visible = false;
-    this.leaves.geometry = g.leaf; this.leaves.material = mat;
+    this.leaves.geometry = g.leaf; this.leaves.material = leafMat;
     this.leaves.scale.setScalar(sc);
     this.leaves.position.set(0, trunkH - 0.2 * sc, 0);
     this.stump.geometry = g.stump; this.stump.scale.set(w, sc, w);
     this.stump.visible = false;
-    this.halo.visible = giant; this.beacon.visible = giant;
+    const special = giant || monolith;
+    this.halo.material = monolith ? haloKeyMat : haloGoldMat;
+    this.beacon.material = monolith ? beaconKeyMat : beaconGoldMat;
+    this.halo.visible = special; this.beacon.visible = special;
     this.radius = Math.max(0.75, w * 0.9);
     this.top = T.height * sc;
   }
-  spawn(type, hpMult = 1, instant = false, giant = false) {
-    this.setType(type, giant);
-    this.maxHp = this.T.hp * hpMult * (giant ? 5 : 1); this.hp = this.maxHp;
+  spawn(type, hpMult = 1, instant = false, giant = false, monolith = false) {
+    this.setType(type, giant, monolith);
+    this.maxHp = this.T.hp * hpMult * (monolith ? 7 : giant ? 5 : 1); this.hp = this.maxHp;
     this.state = 'growing'; this.timer = instant ? 0.6 : 0;
     this.fallAngle = 0; this.fallVel = 0; this.bounced = false;
     this.pivot.quaternion.identity();
@@ -150,14 +155,12 @@ export class Tree {
     if (!this.alive) return false;
     this.hp -= dmg;
     this.squashV -= 5.8; this.shake = 1; this.flash = 0.055;
-    // Directional Voxel Bite Mark: carve seg 0 inward away from hitter & reveal bright core
     const k = Math.max(0, this.hp / this.maxHp);
     const bite = 1 - k;
     const bw = this.w * (0.34 + 0.66 * k);
     this.segs[0].scale.x = bw; this.segs[0].scale.z = bw;
     this.core.visible = bite > 0.08;
     this.core.scale.set(this.w * (0.32 + 0.52 * k), this.segH * 0.92, this.w * (0.32 + 0.52 * k));
-    // Shift notch slightly away from the cutting side
     _v.set(this.slot.x - fromPos.x, 0, this.slot.z - fromPos.z);
     if (_v.lengthSq() > 0.001) {
       _v.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, -this.group.rotation.y);
@@ -192,7 +195,7 @@ export class Tree {
       if (this.timer <= 0) cb.respawn(this);
       return;
     }
-    if (this.giant && this.alive) {
+    if ((this.giant || this.monolith) && this.alive) {
       this.halo.rotation.z += dt * 1.4;
       this.beacon.rotation.y += dt * 0.8;
     }
@@ -216,7 +219,7 @@ export class Tree {
     }
     if (this.flash > 0) {
       this.flash -= dt;
-      const mat = this.flash > 0 ? flashMat : ((this.T.glow || this.giant) ? glowMat : VC_MAT);
+      const mat = this.flash > 0 ? flashMat : this.trunkMat;
       for (const m of this.segs) m.material = mat;
     }
     if (this.state === 'falling') {
@@ -243,7 +246,7 @@ export class Tree {
 }
 
 function biomeFor(x, z) {
-  const a = Math.atan2(z, x); // -PI..PI; South is +PI/2
+  const a = Math.atan2(z, x);
   if (a > 0.45 && a < 2.2) return 'oak';
   if (a >= -0.45 && a <= 0.45) return 'meadow';
   if (a >= 2.2 || a <= -2.35) return 'crystal';
@@ -260,6 +263,7 @@ export function makeSlots() {
   const avoid = [
     [-36, -18], [34, -24], [-30, 28], [38, 20],
     [-18, -38], [20, 38], [-42, 4], [-10.5, -6.8],
+    [10.6, 6.2], [-10.4, 6.8], [0, -11.4],
     [14.4, 1.4], [-14.2, 2.7], [0.3, -14.5]
   ];
   let tries = 0;
