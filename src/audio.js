@@ -49,15 +49,15 @@ export function createAudio() {
   }
   const ok = () => A.ctx && A.ctx.state === 'running';
 
-  // Axe biting wood: low knock + woody click
-  A.chop = (power = 1) => {
+  // Axe biting wood (combo subtly tightens woody resonance — strictly non-musical foley)
+  A.chop = (power = 1, combo = 0) => {
     if (!ok() || throttle('chop', 45)) return;
-    const p = 0.9 + Math.random() * 0.2;
+    const boost = 1 + Math.min(0.35, combo * 0.03);
+    const p = (0.9 + Math.random() * 0.2) * boost;
     thump(170 * p, 55, 0.14, 0.7 * power);
     noise(0.07, 'bandpass', 1500 * p, 1.4, 0.55 * power);
     noise(0.16, 'lowpass', 600, 0.7, 0.25 * power, 0.01);
   };
-  // Chainsaw bite: buzzy two-stroke burst
   A.chainsaw = () => {
     if (!ok() || throttle('saw', 70)) return;
     const ctx = A.ctx, t = ctx.currentTime, dur = 0.22;
@@ -70,14 +70,12 @@ export function createAudio() {
     o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
     noise(0.12, 'highpass', 2500, 0.7, 0.18);
   };
-  // Plasma cutter: hiss + crackle zap
   A.plasma = () => {
     if (!ok() || throttle('zap', 60)) return;
     noise(0.16, 'highpass', 4000, 0.6, 0.3);
     noise(0.1, 'bandpass', 900, 3, 0.25, 0.02);
     thump(900, 260, 0.12, 0.12, 0, 'square');
   };
-  // Tree crash: creak, whoosh and heavy ground thud
   A.creak = () => { if (!ok()) return; noise(0.35, 'bandpass', 380, 6, 0.25); };
   A.crash = (size = 1) => {
     if (!ok() || throttle('crash', 90)) return;
@@ -86,14 +84,11 @@ export function createAudio() {
     noise(0.35, 'bandpass', 2600, 1, 0.25 * size, 0.03);
     for (let i = 0; i < 4; i++) noise(0.05, 'bandpass', 1800 + Math.random() * 1500, 2, 0.15, 0.06 + i * 0.05);
   };
-  // Log lands in the crane hook: soft wooden "tok"
   A.tok = () => { if (!ok() || throttle('tok', 55)) return; noise(0.05, 'bandpass', 950 + Math.random() * 300, 4, 0.28); };
-  // Crane ratchet clicks
   A.ratchet = (n = 6) => {
     if (!ok() || throttle('ratchet', 300)) return;
     for (let i = 0; i < n; i++) noise(0.025, 'highpass', 3000, 1, 0.22, i * 0.035);
   };
-  // Construction snap: click-lock + structural thump
   A.snap = () => {
     if (!ok()) return;
     noise(0.03, 'highpass', 2500, 1, 0.5);
@@ -101,7 +96,17 @@ export function createAudio() {
     noise(0.25, 'lowpass', 500, 1, 0.35, 0.02);
     for (let i = 0; i < 3; i++) noise(0.03, 'bandpass', 1300, 3, 0.25, 0.09 + i * 0.045);
   };
-  // UI/upgrade: mechanical switch clack
+  A.crateCrack = () => {
+    if (!ok()) return;
+    thump(190, 65, 0.22, 0.75);
+    for (let i = 0; i < 5; i++) noise(0.04, 'bandpass', 1400 + i * 320, 2, 0.32, i * 0.03);
+  };
+  A.overdrive = () => {
+    if (!ok()) return;
+    A.whoosh(true, 0.65);
+    thump(110, 48, 0.35, 0.7);
+    for (let i = 0; i < 5; i++) noise(0.05, 'highpass', 2800, 1, 0.22, i * 0.06);
+  };
   A.click = () => { if (!ok() || throttle('click', 40)) return; noise(0.025, 'bandpass', 2200, 2, 0.3); };
   A.buy = () => { if (!ok()) return; noise(0.03, 'bandpass', 1800, 3, 0.4); noise(0.03, 'bandpass', 2600, 3, 0.35, 0.06); thump(220, 90, 0.1, 0.25, 0.02); };
   A.deny = () => { if (!ok()) return; thump(140, 110, 0.12, 0.25, 0, 'square'); };
@@ -113,7 +118,6 @@ export function createAudio() {
   A.rumble = () => { if (!ok()) return; thump(60, 28, 1.4, 0.8); noise(1.6, 'lowpass', 220, 0.7, 0.6); };
   A.sparkle = () => { if (!ok() || throttle('spark', 120)) return; for (let i = 0; i < 4; i++) noise(0.04, 'highpass', 6000, 1, 0.12, i * 0.04); };
 
-  // Ambient: soft wind + leaf rustle (non-musical)
   function startAmbience() {
     const ctx = A.ctx;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;

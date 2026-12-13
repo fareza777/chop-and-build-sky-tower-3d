@@ -13,7 +13,7 @@
 <body class="theme-light">
   <canvas id="game" tabindex="0"></canvas>
   <div id="ui">
-    <!-- Splash 1: game -->
+    <!-- Fast Game Loader (no extra branding splash) -->
     <div id="splash-game" class="screen splash">
       <div class="logo">
         <div class="logo-icon"><img src="./app-icon.jpg" alt="" draggable="false" /></div>
@@ -22,11 +22,7 @@
       <div class="loadbar"><i id="load-fill"></i></div>
       <div class="load-tip" id="load-tip">Sharpening the axe…</div>
     </div>
-    <!-- Splash 2: F7 Developer -->
-    <div id="splash-f7" class="screen hidden">
-      <video id="f7-video" muted playsinline preload="auto"></video>
-      <div class="skip">Tap to skip</div>
-    </div>
+
     <!-- Title -->
     <div id="title" class="screen hidden">
       <div class="logo big">
@@ -41,6 +37,7 @@
         <button class="pill" data-open="about">About</button>
       </div>
     </div>
+
     <!-- HUD -->
     <div id="hud" class="hidden">
       <div id="res">
@@ -48,6 +45,11 @@
         <div class="chip"><i class="ic" data-ic="log"></i><div class="col"><span id="wood">0 / 3</span><div class="bar"><i id="wood-fill"></i></div></div></div>
         <div class="chip"><i class="ic" data-ic="tower"></i><div class="col"><span id="floor">Floor 1</span><small id="style">Timber Era</small></div></div>
       </div>
+
+      <!-- Compact 1-line Mini-Quest Tracker -->
+      <button id="quest-pill" class="quest-pill" title="Click to claim reward when ready"></button>
+      <div id="hint" class="hint hidden"></div>
+
       <div id="topright">
         <button class="icon-btn" id="btn-daily" title="Daily Reward"><i class="ic" data-ic="gift"></i><b class="badge hidden" id="daily-badge">!</b></button>
         <button class="icon-btn" id="btn-ach" title="Achievements"><i class="ic" data-ic="trophy"></i></button>
@@ -55,10 +57,19 @@
         <button class="icon-btn" id="btn-pause" title="Pause (P)"><i class="ic" data-ic="pause"></i></button>
       </div>
       <div id="status"></div>
-      <div id="hint" class="hint hidden"></div>
+
+      <!-- Interactive Tower View Elevator Controls -->
+      <div id="view-ctrl" class="view-ctrl hidden">
+        <span id="view-floor-lbl">F1</span>
+        <input type="range" id="view-slider" min="1" max="1" value="1" orient="vertical" />
+        <button id="btn-photo" class="mini-pill" title="Hide HUD">Photo</button>
+      </div>
+      <button id="btn-unhide" class="mini-pill unhide hidden">Show HUD</button>
+
       <div id="actions">
         <button id="btn-upgrades" class="act primary"><i class="ic" data-ic="up"></i><span>Upgrades</span><b class="badge hidden" id="up-badge">!</b></button>
-        <button id="btn-view" class="act"><i class="ic" data-ic="eye"></i><span>Tower View</span></button>
+        <button id="btn-overdrive" class="act od" disabled><div class="od-fill" id="od-fill"></div><i class="ic" data-ic="cleave"></i><span>Spin 0%</span></button>
+        <button id="btn-view" class="act"><i class="ic" data-ic="eye"></i><span>Tower</span></button>
         <button id="btn-boost" class="act ad"><i class="ic" data-ic="tv"></i><span>2× Boost</span></button>
         <button id="btn-floor" class="act ad"><i class="ic" data-ic="tv"></i><span>+1 Floor</span></button>
         <button id="btn-rebirth" class="act sky"><i class="ic" data-ic="cloud"></i><span>Rebirth</span></button>
@@ -66,6 +77,7 @@
       <div id="joy"><div id="knob"></div></div>
       <div id="tree-hp"><i></i></div>
     </div>
+
     <div id="floaters"></div>
     <div id="toasts"></div>
     <div id="modal" class="hidden">
@@ -75,7 +87,6 @@
       </div>
     </div>
     <div id="fake-ad"><span>Ad</span></div>
-    <div id="rotate-hint" class="hidden">For the best view, rotate your device</div>
   </div>
   <script type="module" src="./src/main.js"></script>
 </body>

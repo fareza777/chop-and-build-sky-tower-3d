@@ -132,5 +132,8 @@ export const ACHIEVEMENTS = [
   { id: 'rebirth1', name: 'Sky Reborn', desc: 'Perform a Sky Rebirth', ic: 'skygear', check: s => s.rebirths >= 1 },
   { id: 'rebirth5', name: 'Cloud Architect', desc: 'Perform 5 Sky Rebirths', ic: 'skygear', check: s => s.rebirths >= 5 },
   { id: 'streak7', name: 'Loyal Builder', desc: 'Claim a 7-day streak', ic: 'gift', check: s => s.daily.streak >= 7 },
+  { id: 'combo10', name: 'Unstoppable Rhythm', desc: 'Reach a ×10 Chop Combo', ic: 'bolt', check: s => (s.maxCombo || 0) >= 10 },
+  { id: 'overdrive', name: 'Whirlwind Cutter', desc: 'Activate Overdrive Spin 5 times', ic: 'cleave', check: s => (s.overdrives || 0) >= 5 },
+  { id: 'events', name: 'Treasure Chopper', desc: 'Clear 3 Giant Trees or Sky Crates', ic: 'golden', check: s => (s.eventsCleared || 0) >= 3 },
   { id: 'million', name: 'Tower Tycoon', desc: 'Earn 1M coins in total', ic: 'coin', check: s => s.totalCoins >= 1e6 }
 ];

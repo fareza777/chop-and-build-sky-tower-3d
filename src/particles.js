@@ -1,7 +1,7 @@
-// Instanced particle pools (1 draw call each): wood chips, dust, sparkles, leaves, flying logs.
+// Zero-GC instanced particle pools (1 draw call each): wood chips, dust, sparkles, leaves, flying logs.
 import * as THREE from 'three';
 
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _pos = new THREE.Vector3(), _c = new THREE.Color();
 
 export class Pool {
   constructor(scene, geo, mat, max, opts = {}) {
@@ -54,7 +54,6 @@ export class Pool {
   }
 }
 
-// Logs that fly along a bezier arc into the crane hook, then pay out.
 export class LogFlights {
   constructor(scene, max = 160) {
     const geo = new THREE.BoxGeometry(0.42, 0.42, 1.25);
@@ -68,7 +67,7 @@ export class LogFlights {
   get full() { return this.list.length >= this.max; }
   launch(from, color, payload, delay = 0) {
     if (this.full) return false;
-    this.list.push({ a: from.clone(), t: -delay, dur: 1, color, payload, spin: Math.random() * 6, hop: new THREE.Vector3((Math.random() - 0.5) * 3, 3 + Math.random() * 2, (Math.random() - 0.5) * 3) });
+    this.list.push({ a: from.clone(), t: -delay, dur: 1, set: false, color, payload, spin: Math.random() * 6, hop: new THREE.Vector3((Math.random() - 0.5) * 3, 3 + Math.random() * 2, (Math.random() - 0.5) * 3) });
     return true;
   }
   update(dt, target, onArrive) {
@@ -76,21 +75,18 @@ export class LogFlights {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const L = this.list[i];
       L.t += dt;
-      let pos;
-      if (L.t < 0) { pos = L.a; }
-      else {
-        if (L.dur === 1 && !L.set) { // compute duration once launched
-          const d = L.a.distanceTo(target); L.dur = 0.75 + Math.sqrt(d) * 0.12; L.set = true;
-        }
+      if (L.t < 0) {
+        _pos.copy(L.a);
+      } else {
+        if (!L.set) { const d = L.a.distanceTo(target); L.dur = 0.72 + Math.sqrt(d) * 0.11; L.set = true; }
         const k = Math.min(1, L.t / L.dur);
-        // phase 1: pop up (first 25%), then magnetic arc
         const e = k * k * (3 - 2 * k);
-        const ctrl = _p.copy(L.a).add(L.hop); ctrl.y += Math.max(4, (target.y - L.a.y) * 0.35);
+        _p.copy(L.a).add(L.hop); _p.y += Math.max(4, (target.y - L.a.y) * 0.35);
         const u = 1 - e;
-        pos = new THREE.Vector3(
-          u * u * L.a.x + 2 * u * e * ctrl.x + e * e * target.x,
-          u * u * L.a.y + 2 * u * e * ctrl.y + e * e * target.y,
-          u * u * L.a.z + 2 * u * e * ctrl.z + e * e * target.z
+        _pos.set(
+          u * u * L.a.x + 2 * u * e * _p.x + e * e * target.x,
+          u * u * L.a.y + 2 * u * e * _p.y + e * e * target.y,
+          u * u * L.a.z + 2 * u * e * _p.z + e * e * target.z
         );
         if (k >= 1) { onArrive(L.payload, target); this.list.splice(i, 1); continue; }
       }
@@ -98,13 +94,13 @@ export class LogFlights {
       const sc = L.t < 0 ? 1 : 1 - Math.max(0, (L.t / L.dur) - 0.85) * 4;
       _q.setFromEuler(_e.set(L.spin, L.spin * 0.7, 0));
       _s.setScalar(Math.max(0.1, sc));
-      _m.compose(pos, _q, _s);
+      _m.compose(_pos, _q, _s);
       this.mesh.setMatrixAt(n, _m);
       _c.set(L.color); this.mesh.instanceColor.setXYZ(n, _c.r, _c.g, _c.b);
       n++;
     }
     this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.mesh.instanceColor.needsUpdate = true;
   }
 }

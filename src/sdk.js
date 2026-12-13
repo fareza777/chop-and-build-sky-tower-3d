@@ -1,13 +1,13 @@
-// CrazyGames SDK v3 wrapper with safe local fallback.
+// CrazyGames SDK v3 wrapper with Cloud Save (SDK.data) + safe local fallback.
 const S = { sdk: null, env: 'disabled', playing: false, adActive: false, listeners: { adStarted: [], adEnded: [], mute: [] } };
 
-function waitForScript(timeout = 2500) {
+function waitForScript(timeout = 1200) {
   return new Promise(res => {
     const t0 = performance.now();
     (function poll() {
       if (window.CrazyGames && window.CrazyGames.SDK) return res(true);
       if (window.__cgSdkFailed || performance.now() - t0 > timeout) return res(false);
-      setTimeout(poll, 40);
+      setTimeout(poll, 35);
     })();
   });
 }
@@ -25,7 +25,6 @@ export async function initSDK() {
       sdk.game.addSettingsChangeListener && sdk.game.addSettingsChangeListener(ns => S.listeners.mute.forEach(f => f(!!ns.muteAudio)));
     } catch (e) { /* optional */ }
   } catch (e) {
-    console.warn('[CG SDK] unavailable, running standalone', e);
     S.sdk = null; S.env = 'disabled';
   }
   return S;
@@ -48,7 +47,18 @@ export function gameplayStop() {
 export function happytime() { try { live() && S.sdk.game.happytime(); } catch (e) {} }
 export const isPlaying = () => S.playing;
 
-// type: 'rewarded' | 'midgame'. Resolves true if the reward should be granted.
+// CrazyGames Cloud Data (safe no-op locally)
+export function cloudGet(key) {
+  try { if (live() && S.sdk.data && S.sdk.data.getItem) return S.sdk.data.getItem(key); } catch (e) {}
+  return null;
+}
+export function cloudSet(key, val) {
+  try { if (live() && S.sdk.data && S.sdk.data.setItem) S.sdk.data.setItem(key, val); } catch (e) {}
+}
+export function cloudRemove(key) {
+  try { if (live() && S.sdk.data && S.sdk.data.removeItem) S.sdk.data.removeItem(key); } catch (e) {}
+}
+
 export function requestAd(type) {
   return new Promise(resolve => {
     if (S.adActive) return resolve(false);
@@ -72,20 +82,18 @@ export function requestAd(type) {
         S.sdk.ad.requestAd(type, {
           adStarted: () => begin(),
           adFinished: () => finish(true),
-          adError: (err) => { console.warn('[CG SDK] adError', err); finish(type === 'midgame'); }
+          adError: () => finish(type === 'midgame')
         });
       } catch (e) { finish(type === 'midgame'); }
     } else {
-      // Standalone fallback: simulate a short ad break so freeze/mute paths are exercised.
       begin();
       const ov = document.getElementById('fake-ad');
       if (ov) { ov.style.display = 'flex'; ov.querySelector('span').textContent = type === 'rewarded' ? 'Rewarded ad (local test)…' : 'Ad break (local test)…'; }
-      setTimeout(() => { if (ov) ov.style.display = 'none'; finish(true); }, type === 'rewarded' ? 1400 : 900);
+      setTimeout(() => { if (ov) ov.style.display = 'none'; finish(true); }, type === 'rewarded' ? 1100 : 750);
     }
   });
 }
 
-// Share via CrazyGames invite link (no external navigation).
 export function inviteLink(params) {
   try { if (live() && S.sdk.game.inviteLink) return S.sdk.game.inviteLink(params); } catch (e) {}
   return null;
