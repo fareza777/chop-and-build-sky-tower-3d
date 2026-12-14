@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "sim": "node tools/sim.mjs",
-    "zip": "node tools/zip.mjs"
+    "zip": "node tools/zip.mjs",
+    "record": "node tools/record_previews.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
